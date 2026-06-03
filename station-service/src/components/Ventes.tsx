@@ -22,7 +22,7 @@ export default function Ventes({ produits, ventes, onVente }: Props) {
   function valider(e: React.FormEvent) {
     e.preventDefault();
     setErreur("");
-    if (litresNum <= 0) {
+    if (!Number.isFinite(litresNum) || litresNum <= 0) {
       setErreur("Veuillez saisir un nombre de litres valide.");
       return;
     }
