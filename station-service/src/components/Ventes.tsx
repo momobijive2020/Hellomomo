@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Produit, Vente, ProduitId } from "../types";
-import { formatFCFA, formatLitres, formatDate } from "../utils";
+import { formatFCFA, formatLitres, formatDate, findProduit, getProduitNom, parseNum } from "../utils";
+import { ProductSelect, DataTable } from "./shared";
 
 interface Props {
   produits: Produit[];
@@ -15,8 +16,8 @@ export default function Ventes({ produits, ventes, onVente }: Props) {
   const [paiement, setPaiement] = useState<Vente["paiement"]>("especes");
   const [erreur, setErreur] = useState("");
 
-  const produit = produits.find((p) => p.id === produitId)!;
-  const litresNum = parseFloat(litres) || 0;
+  const produit = findProduit(produits, produitId)!;
+  const litresNum = parseNum(litres);
   const montant = litresNum * produit.prix;
 
   function valider(e: React.FormEvent) {
@@ -42,24 +43,26 @@ export default function Ventes({ produits, ventes, onVente }: Props) {
     setLitres("");
   }
 
+  const ventesColumns = [
+    { header: "Date", render: (v: Vente) => formatDate(v.date) },
+    { header: "Produit", render: (v: Vente) => getProduitNom(produits, v.produitId) },
+    { header: "Litres", render: (v: Vente) => formatLitres(v.litres) },
+    { header: "Montant", render: (v: Vente) => formatFCFA(v.montant) },
+    { header: "Pompe", render: (v: Vente) => `#${v.pompe}` },
+    { header: "Paiement", render: (v: Vente) => v.paiement },
+  ];
+
   return (
     <div className="grid-2">
       <div className="card">
         <h3>Enregistrer une vente</h3>
         <form onSubmit={valider} className="form">
-          <label>
-            Produit
-            <select
-              value={produitId}
-              onChange={(e) => setProduitId(e.target.value as ProduitId)}
-            >
-              {produits.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nom} — {formatFCFA(p.prix)}/L
-                </option>
-              ))}
-            </select>
-          </label>
+          <ProductSelect
+            produits={produits}
+            value={produitId}
+            onChange={setProduitId}
+            renderLabel={(p) => `${p.nom} — ${formatFCFA(p.prix)}/L`}
+          />
 
           <label>
             Litres
@@ -116,39 +119,12 @@ export default function Ventes({ produits, ventes, onVente }: Props) {
 
       <div className="card">
         <h3>Historique des ventes ({ventes.length})</h3>
-        {ventes.length === 0 ? (
-          <p className="vide">Aucune vente enregistrée.</p>
-        ) : (
-          <div className="table-scroll">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Produit</th>
-                  <th>Litres</th>
-                  <th>Montant</th>
-                  <th>Pompe</th>
-                  <th>Paiement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ventes.map((v) => {
-                  const p = produits.find((x) => x.id === v.produitId);
-                  return (
-                    <tr key={v.id}>
-                      <td>{formatDate(v.date)}</td>
-                      <td>{p ? p.nom : v.produitId}</td>
-                      <td>{formatLitres(v.litres)}</td>
-                      <td>{formatFCFA(v.montant)}</td>
-                      <td>#{v.pompe}</td>
-                      <td>{v.paiement}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          items={ventes}
+          columns={ventesColumns}
+          keyFn={(v) => v.id}
+          emptyMessage="Aucune vente enregistrée."
+        />
       </div>
     </div>
   );
