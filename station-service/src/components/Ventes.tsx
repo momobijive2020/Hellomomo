@@ -9,19 +9,25 @@ interface Props {
 }
 
 export default function Ventes({ produits, ventes, onVente }: Props) {
-  const [produitId, setProduitId] = useState<ProduitId>(produits[0].id);
+  const [produitId, setProduitId] = useState<ProduitId>(
+    produits.length > 0 ? produits[0].id : ("gasoil" as ProduitId)
+  );
   const [litres, setLitres] = useState("");
   const [pompe, setPompe] = useState("1");
   const [paiement, setPaiement] = useState<Vente["paiement"]>("especes");
   const [erreur, setErreur] = useState("");
 
-  const produit = produits.find((p) => p.id === produitId)!;
+  const produit = produits.find((p) => p.id === produitId);
   const litresNum = parseFloat(litres) || 0;
-  const montant = litresNum * produit.prix;
+  const montant = produit ? litresNum * produit.prix : 0;
 
   function valider(e: React.FormEvent) {
     e.preventDefault();
     setErreur("");
+    if (!produit) {
+      setErreur("Produit introuvable. Veuillez en sélectionner un autre.");
+      return;
+    }
     if (litresNum <= 0) {
       setErreur("Veuillez saisir un nombre de litres valide.");
       return;
@@ -108,9 +114,11 @@ export default function Ventes({ produits, ventes, onVente }: Props) {
           <button type="submit" className="btn-primary">
             Enregistrer la vente
           </button>
-          <p className="muted">
-            Stock {produit.nom} : {formatLitres(produit.stock)}
-          </p>
+          {produit && (
+            <p className="muted">
+              Stock {produit.nom} : {formatLitres(produit.stock)}
+            </p>
+          )}
         </form>
       </div>
 

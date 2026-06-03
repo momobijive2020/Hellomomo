@@ -15,7 +15,9 @@ export default function Stock({
   onLivraison,
   onMajProduit,
 }: Props) {
-  const [produitId, setProduitId] = useState<ProduitId>(produits[0].id);
+  const [produitId, setProduitId] = useState<ProduitId>(
+    produits.length > 0 ? produits[0].id : ("gasoil" as ProduitId)
+  );
   const [litres, setLitres] = useState("");
   const [coutUnitaire, setCoutUnitaire] = useState("");
   const [fournisseur, setFournisseur] = useState("");
@@ -26,7 +28,11 @@ export default function Stock({
     setErreur("");
     const litresNum = parseFloat(litres) || 0;
     const coutNum = parseFloat(coutUnitaire) || 0;
-    const produit = produits.find((p) => p.id === produitId)!;
+    const produit = produits.find((p) => p.id === produitId);
+    if (!produit) {
+      setErreur("Produit introuvable. Vérifiez votre sélection.");
+      return;
+    }
     if (litresNum <= 0) {
       setErreur("Veuillez saisir une quantité valide.");
       return;

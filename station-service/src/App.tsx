@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Component, useCallback, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import "./App.css";
 import type { AppData, Vente, Livraison, Produit } from "./types";
 import {
@@ -6,6 +7,7 @@ import {
   sauvegarderDonnees,
   reinitialiserDonnees,
   genererId,
+  StorageError,
 } from "./storage";
 import Dashboard from "./components/Dashboard";
 import Ventes from "./components/Ventes";
@@ -19,15 +21,41 @@ const onglets: { id: Onglet; label: string; icone: string }[] = [
   { id: "stock", label: "Stock & Produits", icone: "🛢️" },
 ];
 
-export default function App() {
-  const [data, setData] = useState<AppData>(() => chargerDonnees());
-  const [onglet, setOnglet] = useState<Onglet>("dashboard");
-
-  useEffect(() => {
+function sauvegarder(data: AppData): string | null {
+  try {
     sauvegarderDonnees(data);
-  }, [data]);
+    return null;
+  } catch (err) {
+    return err instanceof StorageError
+      ? err.message
+      : "Erreur inattendue lors de la sauvegarde.";
+  }
+}
+
+function App() {
+  const [data, setDataRaw] = useState<AppData>(() => chargerDonnees());
+  const [onglet, setOnglet] = useState<Onglet>("dashboard");
+  const [erreurSauvegarde, setErreurSauvegarde] = useState<string | null>(null);
+
+  const setData = useCallback(
+    (updater: AppData | ((prev: AppData) => AppData)) => {
+      setDataRaw((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        setErreurSauvegarde(sauvegarder(next));
+        return next;
+      });
+    },
+    []
+  );
 
   function enregistrerVente(v: Omit<Vente, "id" | "date" | "montant">) {
+    const produit = data.produits.find((p) => p.id === v.produitId);
+    if (!produit) {
+      console.error(
+        `[station-service] Produit inconnu : "${v.produitId}". Vente ignorée.`
+      );
+      return;
+    }
     const montant = v.litres * v.prixUnitaire;
     const vente: Vente = {
       ...v,
@@ -49,6 +77,13 @@ export default function App() {
   function enregistrerLivraison(
     l: Omit<Livraison, "id" | "date" | "coutTotal">
   ) {
+    const produit = data.produits.find((p) => p.id === l.produitId);
+    if (!produit) {
+      console.error(
+        `[station-service] Produit inconnu : "${l.produitId}". Livraison ignorée.`
+      );
+      return;
+    }
     const coutTotal = l.litres * l.coutUnitaire;
     const livraison: Livraison = {
       ...l,
@@ -86,6 +121,11 @@ export default function App() {
 
   return (
     <div className="app">
+      {erreurSauvegarde && (
+        <div className="erreur-banner" role="alert">
+          ⚠️ {erreurSauvegarde}
+        </div>
+      )}
       <header className="topbar">
         <div className="brand">
           <span className="brand-logo">⛽</span>
@@ -135,5 +175,47 @@ export default function App() {
         Données stockées localement dans votre navigateur.
       </footer>
     </div>
+  );
+}
+
+interface EBState {
+  error: Error | null;
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
+  state: EBState = { error: null };
+
+  static getDerivedStateFromError(error: Error): EBState {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("[station-service] Erreur non attrapée :", error, info);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="erreur-boundary">
+          <h2>Une erreur est survenue</h2>
+          <p>{this.state.error.message}</p>
+          <button
+            className="btn-primary"
+            onClick={() => this.setState({ error: null })}
+          >
+            Réessayer
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function AppWithBoundary() {
+  return (
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   );
 }
