@@ -24,11 +24,15 @@ export default function Stock({
   function validerLivraison(e: React.FormEvent) {
     e.preventDefault();
     setErreur("");
-    const litresNum = parseFloat(litres) || 0;
-    const coutNum = parseFloat(coutUnitaire) || 0;
+    const litresNum = parseFloat(litres);
+    const coutNum = parseFloat(coutUnitaire);
     const produit = produits.find((p) => p.id === produitId)!;
-    if (litresNum <= 0) {
+    if (!Number.isFinite(litresNum) || litresNum <= 0) {
       setErreur("Veuillez saisir une quantité valide.");
+      return;
+    }
+    if (!Number.isFinite(coutNum) || coutNum < 0) {
+      setErreur("Veuillez saisir un coût unitaire valide.");
       return;
     }
     if (produit.stock + litresNum > produit.capacite) {

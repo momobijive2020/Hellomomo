@@ -36,15 +36,40 @@ function donneesParDefaut(): AppData {
   return { produits: produitsParDefaut, ventes: [], livraisons: [] };
 }
 
+function estTableauValide(val: unknown): val is unknown[] {
+  return Array.isArray(val);
+}
+
+function estProduitValide(p: unknown): p is Produit {
+  if (typeof p !== "object" || p === null) return false;
+  const o = p as Record<string, unknown>;
+  return (
+    typeof o.id === "string" &&
+    typeof o.nom === "string" &&
+    typeof o.prix === "number" && Number.isFinite(o.prix) &&
+    typeof o.cout === "number" && Number.isFinite(o.cout) &&
+    typeof o.stock === "number" && Number.isFinite(o.stock) &&
+    typeof o.capacite === "number" && Number.isFinite(o.capacite) &&
+    typeof o.seuilAlerte === "number" && Number.isFinite(o.seuilAlerte)
+  );
+}
+
 export function chargerDonnees(): AppData {
   try {
     const brut = localStorage.getItem(STORAGE_KEY);
     if (!brut) return donneesParDefaut();
-    const data = JSON.parse(brut) as AppData;
-    if (!data.produits || !data.ventes || !data.livraisons) {
+    const data = JSON.parse(brut);
+    if (
+      typeof data !== "object" ||
+      data === null ||
+      !estTableauValide(data.produits) ||
+      !estTableauValide(data.ventes) ||
+      !estTableauValide(data.livraisons) ||
+      !data.produits.every(estProduitValide)
+    ) {
       return donneesParDefaut();
     }
-    return data;
+    return data as AppData;
   } catch {
     return donneesParDefaut();
   }
@@ -61,7 +86,7 @@ export function reinitialiserDonnees(): AppData {
 }
 
 export function genererId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  return crypto.randomUUID();
 }
 
 export type { AppData, Produit, Vente, Livraison };
