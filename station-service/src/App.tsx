@@ -1,0 +1,139 @@
+import { useEffect, useState } from "react";
+import "./App.css";
+import type { AppData, Vente, Livraison, Produit } from "./types";
+import {
+  chargerDonnees,
+  sauvegarderDonnees,
+  reinitialiserDonnees,
+  genererId,
+} from "./storage";
+import Dashboard from "./components/Dashboard";
+import Ventes from "./components/Ventes";
+import Stock from "./components/Stock";
+
+type Onglet = "dashboard" | "ventes" | "stock";
+
+const onglets: { id: Onglet; label: string; icone: string }[] = [
+  { id: "dashboard", label: "Tableau de bord", icone: "📊" },
+  { id: "ventes", label: "Ventes", icone: "⛽" },
+  { id: "stock", label: "Stock & Produits", icone: "🛢️" },
+];
+
+export default function App() {
+  const [data, setData] = useState<AppData>(() => chargerDonnees());
+  const [onglet, setOnglet] = useState<Onglet>("dashboard");
+
+  useEffect(() => {
+    sauvegarderDonnees(data);
+  }, [data]);
+
+  function enregistrerVente(v: Omit<Vente, "id" | "date" | "montant">) {
+    const montant = v.litres * v.prixUnitaire;
+    const vente: Vente = {
+      ...v,
+      id: genererId(),
+      date: new Date().toISOString(),
+      montant,
+    };
+    setData((d) => ({
+      ...d,
+      ventes: [vente, ...d.ventes],
+      produits: d.produits.map((p) =>
+        p.id === v.produitId
+          ? { ...p, stock: Math.max(0, p.stock - v.litres) }
+          : p
+      ),
+    }));
+  }
+
+  function enregistrerLivraison(
+    l: Omit<Livraison, "id" | "date" | "coutTotal">
+  ) {
+    const coutTotal = l.litres * l.coutUnitaire;
+    const livraison: Livraison = {
+      ...l,
+      id: genererId(),
+      date: new Date().toISOString(),
+      coutTotal,
+    };
+    setData((d) => ({
+      ...d,
+      livraisons: [livraison, ...d.livraisons],
+      produits: d.produits.map((p) =>
+        p.id === l.produitId
+          ? { ...p, stock: Math.min(p.capacite, p.stock + l.litres) }
+          : p
+      ),
+    }));
+  }
+
+  function majProduit(produit: Produit) {
+    setData((d) => ({
+      ...d,
+      produits: d.produits.map((p) => (p.id === produit.id ? produit : p)),
+    }));
+  }
+
+  function reinitialiser() {
+    if (
+      window.confirm(
+        "Réinitialiser toutes les données (ventes, livraisons, stocks) ?"
+      )
+    ) {
+      setData(reinitialiserDonnees());
+    }
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-logo">⛽</span>
+          <div>
+            <h1>Station-Service</h1>
+            <p>Gestion des produits pétroliers</p>
+          </div>
+        </div>
+        <button className="btn-ghost" onClick={reinitialiser}>
+          Réinitialiser
+        </button>
+      </header>
+
+      <nav className="tabs">
+        {onglets.map((o) => (
+          <button
+            key={o.id}
+            className={`tab ${onglet === o.id ? "tab-active" : ""}`}
+            onClick={() => setOnglet(o.id)}
+          >
+            <span className="tab-icone">{o.icone}</span>
+            {o.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="content">
+        {onglet === "dashboard" && <Dashboard data={data} />}
+        {onglet === "ventes" && (
+          <Ventes
+            produits={data.produits}
+            ventes={data.ventes}
+            onVente={enregistrerVente}
+          />
+        )}
+        {onglet === "stock" && (
+          <Stock
+            produits={data.produits}
+            livraisons={data.livraisons}
+            onLivraison={enregistrerLivraison}
+            onMajProduit={majProduit}
+          />
+        )}
+      </main>
+
+      <footer className="footer">
+        Données stockées localement dans votre navigateur.
+      </footer>
+    </div>
+  );
+}
