@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAHARA OIL - Gestion des Bons d'Enlèvement</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #E85D5D;
+            --dark-red: #C74545;
+            --light-red: #FEE2E2;
+            --primary-yellow: #FBBF24;
+            --dark-yellow: #F59E0B;
+            --light-yellow: #FEF3C7;
+            --dark-bg: #1F2937;
+            --light-bg: #F9FAFB;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: #374151;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--dark-red);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: var(--primary-yellow);
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 2px solid var(--primary-yellow);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary-yellow);
+            color: var(--dark-red);
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            border-top: 4px solid var(--primary-yellow);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--light-red) 0%, var(--light-yellow) 100%);
+            padding: 1.5rem;
+            border-bottom: 2px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--dark-red);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-red);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group label .required {
+            color: var(--primary-red);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-yellow);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--primary-yellow);
+            color: var(--dark-red);
+        }
+
+        .btn-success {
+            background: #10B981;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover {
+            background: var(--light-yellow);
+        }
+
+        tbody tr:nth-child(even) {
+            background: #F9FAFB;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-left: 4px solid var(--primary-yellow);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            color: var(--dark-red);
+        }
+
+        .stat-info p {
+            color: #6B7280;
+            font-size: 0.875rem;
+        }
+
+        /* Search and Filter */
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-yellow);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid #E5E7EB;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6B7280;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -3px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            color: var(--primary-red);
+            border-bottom-color: var(--primary-yellow);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Print Styles */
+        @media print {
+            .header, .nav-menu, .btn, .search-bar, .tabs {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border-left: 4px solid #10B981;
+        }
+
+        .alert-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        /* Badge */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-warning {
+            background: var(--light-yellow);
+            color: #92400E;
+        }
+
+        .badge-danger {
+            background: var(--light-red);
+            color: var(--dark-red);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--light-yellow);
+            border-top-color: var(--primary-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-bg);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer span {
+            color: var(--primary-yellow);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-oil-well"></i>
+                </div>
+                <h1>SAHARA <span>OIL</span></h1>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i> Tableau de bord
+                </button>
+                <button class="nav-btn" onclick="showSection('stock')">
+                    <i class="fas fa-boxes"></i> Gestion Stock
+                </button>
+                <button class="nav-btn" onclick="showSection('statistiques')">
+                    <i class="fas fa-chart-bar"></i> Statistiques
+                </button>
+                <button class="nav-btn" onclick="showSection('clients')">
+                    <i class="fas fa-users"></i> Clients
+                </button>
+                <button class="nav-btn" onclick="showSection('produits')">
+                    <i class="fas fa-gas-pump"></i> Produits
+                </button>
+                <button class="nav-btn" onclick="showSection('transporteurs')">
+                    <i class="fas fa-truck"></i> Transporteurs
+                </button>
+                <button class="nav-btn" onclick="showSection('bons')">
+                    <i class="fas fa-file-alt"></i> Bons d'enlèvement
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalClients">0</h3>
+                        <p>Total Clients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-gas-pump"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProduits">0</h3>
+                        <p>Produits</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalTransporteurs">0</h3>
+                        <p>Transporteurs</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalBons">0</h3>
+                        <p>Bons d'enlèvement</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-line"></i>
+                        Activités Récentes
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p style="text-align: center; color: #6B7280; padding: 2rem;">
+                        Bienvenue sur le système de gestion SAHARA OIL
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gestion Stock Section -->
+        <section id="stock" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-boxes"></i>
+                        Gestion du Stock par Produit
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="stockTable">
+                            <thead>
+                                <tr>
+                                    <th>PRODUIT</th>
+                                    <th>DÉPÔT</th>
+                                    <th>STOCK INITIAL (L)</th>
+                                    <th>ENTRÉES (L)</th>
+                                    <th>SORTIES (L)</th>
+                                    <th>EN STOCK (L)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistiques Section -->
+        <section id="statistiques" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Statistiques & Graphiques
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="showCharts('day')">
+                            <i class="fas fa-calendar-day"></i> Par Jour
+                        </button>
+                        <button class="btn btn-primary" onclick="showCharts('week')">
+                            <i class="fas fa-calendar-week"></i> Par Semaine
+                        </button>
+                        <button class="btn btn-primary" onclick="showCharts('month')">
+                            <i class="fas fa-calendar"></i> Par Mois
+                        </button>
+                        <button class="btn btn-primary" onclick="showCharts('year')">
+                            <i class="fas fa-calendar-alt"></i> Par Année
+                        </button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                        <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h3 style="color: var(--dark-red); margin-bottom: 1rem;">Quantités par Statut</h3>
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                        <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <h3 style="color: var(--dark-red); margin-bottom: 1rem;">Évolution Temporelle</h3>
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <h3 style="color: var(--dark-red); margin-bottom: 1rem;">Détails par Jour/Période</h3>
+                        <canvas id="detailChart"></canvas>
+                    </div>
+
+                    <div style="margin-top: 2rem;">
+                        <h3 style="color: var(--dark-red); margin-bottom: 1rem;">Résumé des Données</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            <div style="background: var(--light-red); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--primary-red);">
+                                <p style="font-weight: 600; color: var(--dark-red);">En Stock</p>
+                                <p style="font-size: 1.5rem; color: var(--dark-red); font-weight: 700;" id="summaryStock">0 L</p>
+                            </div>
+                            <div style="background: var(--light-yellow); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--primary-yellow);">
+                                <p style="font-weight: 600; color: #92400E;">Enlevées</p>
+                                <p style="font-size: 1.5rem; color: #92400E; font-weight: 700;" id="summaryEnleves">0 L</p>
+                            </div>
+                            <div style="background: #D1FAE5; padding: 1rem; border-radius: 8px; border-left: 4px solid #10B981;">
+                                <p style="font-weight: 600; color: #065F46;">Livrées</p>
+                                <p style="font-size: 1.5rem; color: #065F46; font-weight: 700;" id="summaryLivrees">0 L</p>
+                            </div>
+                            <div style="background: #DBEAFE; padding: 1rem; border-radius: 8px; border-left: 4px solid #3B82F6;">
+                                <p style="font-weight: 600; color: #1E40AF;">Total Bons</p>
+                                <p style="font-size: 1.5rem; color: #1E40AF; font-weight: 700;" id="summaryTotal">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clients Section -->
+        <section id="clients" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-users"></i>
+                        Gestion des Clients
+                    </h2>
+                    <button class="btn btn-primary" onclick="openModal('clientModal')">
+                        <i class="fas fa-plus"></i> Nouveau Client
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar">
+                        <input type="text" class="search-input" id="searchClient" placeholder="Rechercher un client...">
+                        <button class="btn btn-secondary" onclick="searchClients()">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="clientsTable">
+                            <thead>
+                                <tr>
+                                    <th>NOM</th>
+                                    <th>ADRESSE</th>
+                                    <th>TELEPHONE</th>
+                                    <th>N° CONTRIBUABLE</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Produits Section -->
+        <section id="produits" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-gas-pump"></i>
+                        Gestion des Produits
+                    </h2>
+                    <button class="btn btn-primary" onclick="openModal('produitModal')">
+                        <i class="fas fa-plus"></i> Nouveau Produit
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar">
+                        <input type="text" class="search-input" id="searchProduit" placeholder="Rechercher un produit...">
+                        <button class="btn btn-secondary" onclick="searchProduits()">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="produitsTable">
+                            <thead>
+                                <tr>
+                                    <th>DÉSIGNATION</th>
+                                    <th>RÉFÉRENCE</th>
+                                    <th>PRIX</th>
+                                    <th>DEPOT</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="produitsTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transporteurs Section -->
+        <section id="transporteurs" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-truck"></i>
+                        Gestion des Transporteurs
+                    </h2>
+                    <button class="btn btn-primary" onclick="openModal('transporteurModal')">
+                        <i class="fas fa-plus"></i> Nouveau Transporteur
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar">
+                        <input type="text" class="search-input" id="searchTransporteur" placeholder="Rechercher un transporteur...">
+                        <button class="btn btn-secondary" onclick="searchTransporteurs()">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="transporteursTable">
+                            <thead>
+                                <tr>
+                                    <th>IMMATRICULATION</th>
+                                    <th>TRANSPORTEUR</th>
+                                    <th>CHAUFFEURS</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transporteursTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bons d'enlèvement Section -->
+        <section id="bons" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-file-alt"></i>
+                        Gestion des Bons d'Enlèvement
+                    </h2>
+                    <button class="btn btn-primary" onclick="openModal('bonModal')">
+                        <i class="fas fa-plus"></i> Nouveau Bon
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="search-bar">
+                        <input type="text" class="search-input" id="searchBon" placeholder="Rechercher un bon...">
+                        <button class="btn btn-secondary" onclick="searchBons()">
+                            <i class="fas fa-search"></i> Rechercher
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table id="bonsTable">
+                            <thead>
+                                <tr>
+                                    <th>N° Bon</th>
+                                    <th>Client</th>
+                                    <th>Produits</th>
+                                    <th>Qté Total (L)</th>
+                                    <th>Montant Total</th>
+                                    <th>Ville d'enlèvement</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bonsTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modals -->
+    <!-- Client Modal -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Nouveau Client</h2>
+                <button class="modal-close" onclick="closeModal('clientModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="clientForm" onsubmit="saveClient(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>NOM <span class="required">*</span></label>
+                            <input type="text" name="nom" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>ADRESSE <span class="required">*</span></label>
+                            <input type="text" name="adresse" required>
+                        </div>
+                        <div class="form-group">
+                            <label>TELEPHONE <span class="required">*</span></label>
+                            <input type="tel" name="telephone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>N° CONTRIBUABLE <span class="required">*</span></label>
+                            <input type="text" name="contribuable" required>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('clientModal')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produit Modal -->
+    <div id="produitModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-gas-pump"></i> Nouveau Produit</h2>
+                <button class="modal-close" onclick="closeModal('produitModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="produitForm" onsubmit="saveProduit(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>DÉSIGNATION <span class="required">*</span></label>
+                            <select name="designation" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="SP-super">SP-super</option>
+                                <option value="GS-gazoil">GS-gazoil</option>
+                                <option value="PL-Pétrole">PL-Pétrole</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>RÉFÉRENCE <span class="required">*</span></label>
+                            <input type="text" name="reference" required>
+                        </div>
+                        <div class="form-group">
+                            <label>PRIX <span class="required">*</span></label>
+                            <input type="number" name="prix" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>DEPOT <span class="required">*</span></label>
+                            <select name="depot" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="YAOUNDE">YAOUNDE</option>
+                                <option value="DOUALA">DOUALA</option>
+                                <option value="NGAOUNDERE">NGAOUNDERE</option>
+                                <option value="BAFOUSSAM">BAFOUSSAM</option>
+                                <option value="GAROUA">GAROUA</option>
+                                <option value="LIMBE">LIMBE</option>
+                                <option value="BELABO">BELABO</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('produitModal')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transporteur Modal -->
+    <div id="transporteurModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-truck"></i> Nouveau Transporteur</h2>
+                <button class="modal-close" onclick="closeModal('transporteurModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="transporteurForm" onsubmit="saveTransporteur(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>IMMATRICULATION <span class="required">*</span></label>
+                            <input type="text" name="immatriculation" required>
+                        </div>
+                        <div class="form-group">
+                            <label>TRANSPORTEUR <span class="required">*</span></label>
+                            <input type="text" name="transporteur" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>CHAUFFEURS <span class="required">*</span></label>
+                            <input type="text" name="chauffeurs" required>
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('transporteurModal')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Modal -->
+    <div id="stockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Gérer Stock du Produit</h2>
+                <button class="modal-close" onclick="closeModal('stockModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="stockForm" onsubmit="saveStock(event)">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>PRODUIT <span class="required">*</span></label>
+                            <input type="text" id="stockProduit" disabled style="background: #f0f0f0;">
+                        </div>
+                        <div class="form-group">
+                            <label>STOCK INITIAL (L) <span class="required">*</span></label>
+                            <input type="number" id="stockInitial" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ENTRÉES (L)</label>
+                            <input type="number" id="stockEntrees" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>SORTIES (L)</label>
+                            <input type="number" id="stockSorties" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>EN STOCK (L) - Calculé automatiquement</label>
+                            <input type="number" id="stockActuel" disabled style="background: #f0f0f0; font-weight: 600;">
+                        </div>
+                    </div>
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('stockModal')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bon d'enlèvement Modal -->
+    <div id="bonModal" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Nouveau Bon d'Enlèvement</h2>
+                <button class="modal-close" onclick="closeModal('bonModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="bonForm" onsubmit="saveBon(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Client <span class="required">*</span></label>
+                            <select name="clientId" id="bonClientId" required>
+                                <option value="">Sélectionner un client...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Transporteur <span class="required">*</span></label>
+                            <select name="transporteurId" id="bonTransporteurId" required>
+                                <option value="">Sélectionner un transporteur...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ville d'enlèvement <span class="required">*</span></label>
+                            <select name="villeEnlevement" id="villeEnlevement" onchange="updateDestinations()" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="YAOUNDE">YAOUNDE</option>
+                                <option value="DOUALA">DOUALA</option>
+                                <option value="NGAOUNDERE">NGAOUNDERE</option>
+                                <option value="BAFOUSSAM">BAFOUSSAM</option>
+                                <option value="GAROUA">GAROUA</option>
+                                <option value="LIMBE">LIMBE</option>
+                                <option value="BELABO">BELABO</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Destination <span class="required">*</span></label>
+                            <select name="destination" id="destination" required>
+                                <option value="">Sélectionner d'abord la ville...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date d'enlèvement <span class="required">*</span></label>
+                            <input type="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Type de document</label>
+                            <select name="typeDocument">
+                                <option value="bon-enlevement">Bon d'enlèvement</option>
+                                <option value="bon-commande">Bon de commande</option>
+                                <option value="bon-livraison">Bon de livraison</option>
+                                <option value="facture">Facture</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Produits Section -->
+                    <div style="margin-top: 2rem; border-top: 2px solid #E5E7EB; padding-top: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="color: var(--dark-red); margin: 0;">Produits</h3>
+                            <button type="button" class="btn btn-primary" onclick="addProductLine()" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-plus"></i> Ajouter Produit
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table id="productTable" style="width: 100%; margin-bottom: 1rem;">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 200px;">PRODUIT</th>
+                                        <th style="min-width: 100px;">PRIX UNITAIRE</th>
+                                        <th style="min-width: 120px;">QUANTITÉS EN LITRE</th>
+                                        <th style="min-width: 120px;">MONTANT</th>
+                                        <th style="width: 60px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTableBody">
+                                    <!-- Lignes de produits dynamiques -->
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background: var(--light-yellow); font-weight: 600;">
+                                        <td colspan="2" style="text-align: right; padding: 1rem;">TOTAL:</td>
+                                        <td style="padding: 1rem; border-bottom: 2px solid var(--dark-red);">
+                                            <span id="totalQuantity">0</span> L
+                                        </td>
+                                        <td style="padding: 1rem; border-bottom: 2px solid var(--dark-red);">
+                                            <span id="totalAmount">0</span> FCFA
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('bonModal')">Annuler</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 SAHARA <span>OIL</span> - Tous droits réservés</p>
+        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Système de Gestion des Bons d'Enlèvement</p>
+    </footer>
+
+    <script>
+        // Data Storage with localStorage persistence
+        const loadData = (key, defaultValue = []) => {
+            const stored = localStorage.getItem(key);
+            return stored ? JSON.parse(stored) : defaultValue;
+        };
+
+        const saveData = (key, data) => {
+            localStorage.setItem(key, JSON.stringify(data));
+        };
+
+        let clients = loadData('clients');
+        let produits = loadData('produits');
+        let transporteurs = loadData('transporteurs');
+        let bons = loadData('bons');
+        let stocks = loadData('stocks');
+        let editingId = null; // Track which record is being edited
+        let editingStockId = null; // Track stock being edited
+
+        // Produits pétroliers standards, créés au premier lancement
+        // afin qu'ils soient disponibles partout (stock, tableaux, graphiques).
+        const PRODUITS_STANDARD = [
+            { designation: 'SP-super', reference: 'SP-001', prix: 840 },
+            { designation: 'GS-gazoil', reference: 'GS-001', prix: 828 },
+            { designation: 'PL-Pétrole', reference: 'PL-001', prix: 350 }
+        ];
+
+        function seedProduitsParDefaut() {
+            if (produits.length > 0) return;
+            produits = PRODUITS_STANDARD.map((p, i) => ({
+                id: Date.now() + i,
+                designation: p.designation,
+                reference: p.reference,
+                prix: p.prix,
+                depot: 'DOUALA'
+            }));
+            saveData('produits', produits);
+        }
+
+        // Destinations data
+        const destinations = {
+            'YAOUNDE': ['AKONO', 'AKONOLINGA', 'AMBAM', 'ATOLOK METET', 'AYOS', 'BAFIA', 'BANYO', 'BIWONG', 'BOKITO', 'BOUMNYEBEL', 'DJOUM', 'EBOLOWA', 'ENDOM', 'ESEKA', 'ESSE', 'LOLODORF', 'MAKAK LIBAMBA', 'MBALMAYO', 'MESSONDO', 'MEYO CENTRE', 'MFOU', 'MONATELE', 'NANGA EBOKO', 'NATCHIGAL', 'NGOMEDZAP', 'NGOULEMAKONG', 'NGUELEMENDOUKA', 'NKOTENG', 'NTUI', 'OBALA', 'SANGMELIMA', "SA'A", 'YOKO', 'ZOETELE'],
+            'DOUALA': ['BELLA', 'BIPINDI', 'BOMONO', 'CAMPO', 'DIBOMBARI', 'DIZANGUE', 'EDEA', 'KRIBI', 'LOUM', 'MANENGOLE', 'MANJO', 'MBANGA', 'MOUANKO', 'NKAPA', 'NYETE', 'NYAMBANG', 'PENJA-NJOMBE', 'POUMA', 'SOUZA', 'YABASSI'],
+            'NGAOUNDERE': ['GAROUA BOULAI', 'MEIGANGA', 'NGAOUNDAL', 'NGAWI', 'TIBATI', 'TIGNERE', 'TOBORO'],
+            'BAFOUSSAM': ['BABADJOU', 'BAFANG', 'BAFUT', 'BAHAM', 'BALI', 'BAMENDA', 'BAMENDJOU', 'BANDJOUN', 'BANGANGTE', 'BANKIM', 'BANKOUOP', 'BANSOA', 'BARE', 'BATIBO', 'BAZOU', 'DSCHANG', 'FOUMBAN', 'FOUMBOT', 'GALIM', 'KEKEM', 'KOUTABA', 'KUMBO', 'MAGBA', 'MAKENENE', 'MALANTOUEN', 'MAPE', 'MBANGWI', 'MBOUDA', 'MELONG', 'NDIKIMINEKI', 'NDOP', 'NDU', 'NJINIKOM', 'NKAMBE', 'NKONSAMBA', 'SANTA', 'SANTCHOU', 'TONGA', 'WUM'],
+            'GAROUA': ['BOGO', 'FIGUIL', 'GUIDER', 'KAELE', 'KOUSSERI', 'LAGDO', 'MAROUA', 'MINDIF', 'MOKOLO', 'MORA-MERi', 'PITOA', 'POLI', 'TCHOLLIRE', 'WAZA', 'YAGOUA'],
+            'LIMBE': ['BUEA', 'EKONA', 'IDENAU', 'KOMPINA', 'KUMBA', 'MAMFE', 'MBONGE', 'MUTENGENE', 'MUYUKA', 'SUPE', 'TIKO', 'TOMBEL'],
+            'BELABO': ['ABONG MBANG', 'BATOURI', 'BERTOUA', 'BETARE-OYA', 'DIANG', 'DIMAKO', 'DOUME', 'KAGNOL', 'KENTZOU', 'MBANG', 'MINDOUROU', 'MOULOUNDOU', 'NGOTTO', 'YOKADOUMA']
+        };
+
+        // Stock Management Functions
+        function renderStock() {
+            const tbody = document.getElementById('stockTableBody');
+            if (produits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;">Aucun produit. Créez d\'abord des produits.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = produits.map(produit => {
+                const stock = stocks.find(s => s.produitId === produit.id) || {
+                    produitId: produit.id,
+                    stockInitial: 0,
+                    entrees: 0,
+                    sorties: 0
+                };
+                const enStock = stock.stockInitial + stock.entrees - stock.sorties;
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(produit.designation)}</strong></td>
+                        <td><span class="badge badge-warning">${escapeHtml(produit.depot)}</span></td>
+                        <td style="text-align: right;">${stock.stockInitial.toFixed(2)}</td>
+                        <td style="text-align: right;">${stock.entrees.toFixed(2)}</td>
+                        <td style="text-align: right;">${stock.sorties.toFixed(2)}</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--dark-red);">${enStock.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="openStockModal(${produit.id})" style="padding: 0.5rem;" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openStockModal(produitId) {
+            const produit = produits.find(p => p.id === produitId);
+            if (!produit) return;
+
+            const stock = stocks.find(s => s.produitId === produitId) || {
+                produitId: produitId,
+                stockInitial: 0,
+                entrees: 0,
+                sorties: 0
+            };
+
+            editingStockId = produitId;
+            document.getElementById('stockProduit').value = `${escapeHtml(produit.designation)} (${escapeHtml(produit.depot)})`;
+            document.getElementById('stockInitial').value = stock.stockInitial;
+            document.getElementById('stockEntrees').value = stock.entrees;
+            document.getElementById('stockSorties').value = stock.sorties;
+            updateStockActuel();
+
+            document.getElementById('stockModal').classList.add('active');
+        }
+
+        function updateStockActuel() {
+            const initial = parseFloat(document.getElementById('stockInitial').value) || 0;
+            const entrees = parseFloat(document.getElementById('stockEntrees').value) || 0;
+            const sorties = parseFloat(document.getElementById('stockSorties').value) || 0;
+            const actuel = initial + entrees - sorties;
+            document.getElementById('stockActuel').value = actuel.toFixed(2);
+        }
+
+        function saveStock(event) {
+            event.preventDefault();
+            const initial = parseFloat(document.getElementById('stockInitial').value);
+            const entrees = parseFloat(document.getElementById('stockEntrees').value) || 0;
+            const sorties = parseFloat(document.getElementById('stockSorties').value) || 0;
+
+            if (!initial || initial < 0) {
+                showAlert('Le stock initial doit être supérieur ou égal à 0', 'error');
+                return;
+            }
+
+            const existingIndex = stocks.findIndex(s => s.produitId === editingStockId);
+            const stockData = {
+                produitId: editingStockId,
+                stockInitial: initial,
+                entrees: entrees,
+                sorties: sorties
+            };
+
+            if (existingIndex !== -1) {
+                stocks[existingIndex] = stockData;
+            } else {
+                stocks.push(stockData);
+            }
+
+            saveData('stocks', stocks);
+            closeModal('stockModal');
+            renderStock();
+            updateAllCharts();
+            showAlert('Stock enregistré avec succès!', 'success');
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).style.display = 'block';
+            event.target.closest('.nav-btn').classList.add('active');
+            
+            if (sectionId === 'bons') {
+                updateBonSelects();
+            } else if (sectionId === 'stock') {
+                renderStock();
+            } else if (sectionId === 'statistiques') {
+                setTimeout(() => updateAllCharts(), 100);
+            }
+        }
+
+        // Modal Functions with improved form handling
+        function openModal(modalId, editId = null) {
+            editingId = editId;
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+            
+            // Reset form for new entry
+            const form = modal.querySelector('form');
+            if (form && !editId) {
+                form.reset();
+            }
+            
+            // Reset product lines for bon modal
+            if (modalId === 'bonModal' && !editId) {
+                productLines = [];
+                renderProductTable();
+            }
+            
+            // Load data if editing
+            if (editId) {
+                loadFormData(modalId, editId);
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            editingId = null;
+        }
+
+        // Load form data for editing
+        function loadFormData(modalId, id) {
+            if (modalId === 'clientModal') {
+                const client = clients.find(c => c.id === id);
+                if (client) {
+                    const form = document.getElementById('clientForm');
+                    form.nom.value = client.nom;
+                    form.adresse.value = client.adresse;
+                    form.telephone.value = client.telephone;
+                    form.contribuable.value = client.contribuable;
+                    document.querySelector('#clientModal .modal-header h2').innerHTML = 
+                        '<i class="fas fa-user-edit"></i> Modifier Client';
+                }
+            } else if (modalId === 'produitModal') {
+                const produit = produits.find(p => p.id === id);
+                if (produit) {
+                    const form = document.getElementById('produitForm');
+                    form.designation.value = produit.designation;
+                    form.reference.value = produit.reference;
+                    form.prix.value = produit.prix;
+                    form.depot.value = produit.depot;
+                    document.querySelector('#produitModal .modal-header h2').innerHTML = 
+                        '<i class="fas fa-gas-pump"></i> Modifier Produit';
+                }
+            } else if (modalId === 'transporteurModal') {
+                const transporteur = transporteurs.find(t => t.id === id);
+                if (transporteur) {
+                    const form = document.getElementById('transporteurForm');
+                    form.immatriculation.value = transporteur.immatriculation;
+                    form.transporteur.value = transporteur.transporteur;
+                    form.chauffeurs.value = transporteur.chauffeurs;
+                    document.querySelector('#transporteurModal .modal-header h2').innerHTML = 
+                        '<i class="fas fa-truck"></i> Modifier Transporteur';
+                }
+            }
+        }
+
+        // Reset modal headers when closing
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-close') || 
+                (e.target.classList.contains('modal') && e.clientX === e.pageX - window.scrollX)) {
+                resetModalHeader(e.target.closest('.modal').id);
+            }
+        });
+
+        function resetModalHeader(modalId) {
+            const headers = {
+                'clientModal': '<i class="fas fa-user-plus"></i> Nouveau Client',
+                'produitModal': '<i class="fas fa-gas-pump"></i> Nouveau Produit',
+                'transporteurModal': '<i class="fas fa-truck"></i> Nouveau Transporteur',
+                'bonModal': '<i class="fas fa-file-alt"></i> Nouveau Bon d\'Enlèvement'
+            };
+            const modal = document.getElementById(modalId);
+            if (modal && headers[modalId]) {
+                const h2 = modal.querySelector('.modal-header h2');
+                if (h2) h2.innerHTML = headers[modalId];
+            }
+        }
+
+        // Client Functions
+        function saveClient(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Validation
+            if (!form.nom.value.trim()) {
+                showAlert('Le nom du client est requis', 'error');
+                return;
+            }
+            
+            if (editingId) {
+                // Update existing client
+                const index = clients.findIndex(c => c.id === editingId);
+                if (index !== -1) {
+                    clients[index] = {
+                        id: editingId,
+                        nom: form.nom.value.trim(),
+                        adresse: form.adresse.value.trim(),
+                        telephone: form.telephone.value.trim(),
+                        contribuable: form.contribuable.value.trim()
+                    };
+                    showAlert('Client modifié avec succès!', 'success');
+                }
+            } else {
+                // Create new client
+                const client = {
+                    id: Date.now(),
+                    nom: form.nom.value.trim(),
+                    adresse: form.adresse.value.trim(),
+                    telephone: form.telephone.value.trim(),
+                    contribuable: form.contribuable.value.trim()
+                };
+                clients.push(client);
+                showAlert('Client enregistré avec succès!', 'success');
+            }
+            
+            saveData('clients', clients);
+            form.reset();
+            closeModal('clientModal');
+            renderClients();
+            updateStats();
+        }
+
+        function renderClients() {
+            const tbody = document.getElementById('clientsTableBody');
+            if (clients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;">Aucun client</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = clients.map(client => `
+                <tr>
+                    <td>${escapeHtml(client.nom)}</td>
+                    <td>${escapeHtml(client.adresse)}</td>
+                    <td>${escapeHtml(client.telephone)}</td>
+                    <td>${escapeHtml(client.contribuable)}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openModal('clientModal', ${client.id})" style="padding: 0.5rem;" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteClient(${client.id})" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteClient(id) {
+            const client = clients.find(c => c.id === id);
+            if (!client) return;
+            
+            if (confirm(`Êtes-vous sûr de vouloir supprimer le client "${client.nom}"?`)) {
+                clients = clients.filter(c => c.id !== id);
+                saveData('clients', clients);
+                renderClients();
+                updateStats();
+                showAlert('Client supprimé', 'success');
+            }
+        }
+
+        function searchClients() {
+            const search = document.getElementById('searchClient').value.toLowerCase().trim();
+            if (!search) {
+                renderClients();
+                return;
+            }
+            
+            const filtered = clients.filter(c => 
+                c.nom.toLowerCase().includes(search) || 
+                c.telephone.toLowerCase().includes(search) ||
+                c.contribuable.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('clientsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;">Aucun résultat</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(client => `
+                <tr>
+                    <td>${escapeHtml(client.nom)}</td>
+                    <td>${escapeHtml(client.adresse)}</td>
+                    <td>${escapeHtml(client.telephone)}</td>
+                    <td>${escapeHtml(client.contribuable)}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openModal('clientModal', ${client.id})" style="padding: 0.5rem;" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteClient(${client.id})" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Produit Functions
+        function saveProduit(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Validation
+            if (!form.designation.value) {
+                showAlert('La désignation est requise', 'error');
+                return;
+            }
+            if (!form.prix.value || parseFloat(form.prix.value) <= 0) {
+                showAlert('Le prix doit être supérieur à 0', 'error');
+                return;
+            }
+            
+            if (editingId) {
+                // Update existing product
+                const index = produits.findIndex(p => p.id === editingId);
+                if (index !== -1) {
+                    produits[index] = {
+                        id: editingId,
+                        designation: form.designation.value,
+                        reference: form.reference.value.trim(),
+                        prix: parseFloat(form.prix.value),
+                        depot: form.depot.value
+                    };
+                    showAlert('Produit modifié avec succès!', 'success');
+                }
+            } else {
+                // Create new product
+                const produit = {
+                    id: Date.now(),
+                    designation: form.designation.value,
+                    reference: form.reference.value.trim(),
+                    prix: parseFloat(form.prix.value),
+                    depot: form.depot.value
+                };
+                produits.push(produit);
+                showAlert('Produit enregistré avec succès!', 'success');
+            }
+            
+            saveData('produits', produits);
+            form.reset();
+            closeModal('produitModal');
+            renderProduits();
+            updateStats();
+        }
+
+        function renderProduits() {
+            const tbody = document.getElementById('produitsTableBody');
+            if (produits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;">Aucun produit</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = produits.map(produit => `
+                <tr>
+                    <td>${escapeHtml(produit.designation)}</td>
+                    <td>${escapeHtml(produit.reference)}</td>
+                    <td>${produit.prix.toFixed(2)} FCFA</td>
+                    <td><span class="badge badge-warning">${escapeHtml(produit.depot)}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openModal('produitModal', ${produit.id})" style="padding: 0.5rem;" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteProduit(${produit.id})" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteProduit(id) {
+            const produit = produits.find(p => p.id === id);
+            if (!produit) return;
+            
+            if (confirm(`Êtes-vous sûr de vouloir supprimer "${produit.designation}"?`)) {
+                produits = produits.filter(p => p.id !== id);
+                saveData('produits', produits);
+                renderProduits();
+                updateStats();
+                showAlert('Produit supprimé', 'success');
+            }
+        }
+
+        function searchProduits() {
+            const search = document.getElementById('searchProduit').value.toLowerCase().trim();
+            if (!search) {
+                renderProduits();
+                return;
+            }
+            
+            const filtered = produits.filter(p => 
+                p.designation.toLowerCase().includes(search) || 
+                p.reference.toLowerCase().includes(search) ||
+                p.depot.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('produitsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;">Aucun résultat</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(produit => `
+                <tr>
+                    <td>${escapeHtml(produit.designation)}</td>
+                    <td>${escapeHtml(produit.reference)}</td>
+                    <td>${produit.prix.toFixed(2)} FCFA</td>
+                    <td><span class="badge badge-warning">${escapeHtml(produit.depot)}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openModal('produitModal', ${produit.id})" style="padding: 0.5rem;" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteProduit(${produit.id})" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Transporteur Functions
+        function saveTransporteur(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Validation
+            if (!form.transporteur.value.trim()) {
+                showAlert('Le nom du transporteur est requis', 'error');
+                return;
+            }
+            
+            if (editingId) {
+                // Update existing
+                const index = transporteurs.findIndex(t => t.id === editingId);
+                if (index !== -1) {
+                    transporteurs[index] = {
+                        id: editingId,
+                        immatriculation: form.immatriculation.value.trim(),
+                        transporteur: form.transporteur.value.trim(),
+                        chauffeurs: form.chauffeurs.value.trim()
+                    };
+                    showAlert('Transporteur modifié avec succès!', 'success');
+                }
+            } else {
+                // Create new
+                const transporteur = {
+                    id: Date.now(),
+                    immatriculation: form.immatriculation.value.trim(),
+                    transporteur: form.transporteur.value.trim(),
+                    chauffeurs: form.chauffeurs.value.trim()
+                };
+                transporteurs.push(transporteur);
+                showAlert('Transporteur enregistré avec succès!', 'success');
+            }
+            
+            saveData('transporteurs', transporteurs);
+            form.reset();
+            closeModal('transporteurModal');
+            renderTransporteurs();
+            updateStats();
+        }
+
+        function renderTransporteurs() {
+            const tbody = document.getElementById('transporteursTableBody');
+            if (transporteurs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;">Aucun transporteur</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = transporteurs.map(t => `
+                <tr>
+                    <td>${escapeHtml(t.immatriculation)}</td>
+                    <td>${escapeHtml(t.transporteur)}</td>
+                    <td>${escapeHtml(t.chauffeurs)}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openModal('transporteurModal', ${t.id})" style="padding: 0.5rem;" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteTransporteur(${t.id})" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteTransporteur(id) {
+            const transporteur = transporteurs.find(t => t.id === id);
+            if (!transporteur) return;
+            
+            if (confirm(`Êtes-vous sûr de vouloir supprimer "${transporteur.transporteur}"?`)) {
+                transporteurs = transporteurs.filter(t => t.id !== id);
+                saveData('transporteurs', transporteurs);
+                renderTransporteurs();
+                updateStats();
+                showAlert('Transporteur supprimé', 'success');
+            }
+        }
+
+        function searchTransporteurs() {
+            const search = document.getElementById('searchTransporteur').value.toLowerCase().trim();
+            if (!search) {
+                renderTransporteurs();
+                return;
+            }
+            
+            const filtered = transporteurs.filter(t => 
+                t.immatriculation.toLowerCase().includes(search) || 
+                t.transporteur.toLowerCase().includes(search) ||
+                t.chauffeurs.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('transporteursTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;">Aucun résultat</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(t => `
+                <tr>
+                    <td>${escapeHtml(t.immatriculation)}</td>
+                    <td>${escapeHtml(t.transporteur)}</td>
+                    <td>${escapeHtml(t.chauffeurs)}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openModal('transporteurModal', ${t.id})" style="padding: 0.5rem;" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteTransporteur(${t.id})" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Bon Functions
+        function updateDestinations() {
+            const ville = document.getElementById('villeEnlevement').value;
+            const destSelect = document.getElementById('destination');
+            destSelect.innerHTML = '<option value="">Sélectionner...</option>';
+            
+            if (ville && destinations[ville]) {
+                destinations[ville].forEach(dest => {
+                    const option = document.createElement('option');
+                    option.value = dest;
+                    option.textContent = dest;
+                    destSelect.appendChild(option);
+                });
+            }
+        }
+
+        function updateBonSelects() {
+            const clientSelect = document.getElementById('bonClientId');
+            const transporteurSelect = document.getElementById('bonTransporteurId');
+            
+            if (clients.length === 0) {
+                clientSelect.innerHTML = '<option value="">Aucun client - Ajoutez-en d\'abord</option>';
+            } else {
+                clientSelect.innerHTML = '<option value="">Sélectionner un client...</option>' +
+                    clients.map(c => `<option value="${c.id}">${escapeHtml(c.nom)}</option>`).join('');
+            }
+            
+            if (transporteurs.length === 0) {
+                transporteurSelect.innerHTML = '<option value="">Aucun transporteur - Ajoutez-en d\'abord</option>';
+            } else {
+                transporteurSelect.innerHTML = '<option value="">Sélectionner un transporteur...</option>' +
+                    transporteurs.map(t => `<option value="${t.id}">${escapeHtml(t.transporteur)} (${escapeHtml(t.immatriculation)})</option>`).join('');
+            }
+        }
+
+        // Product Lines Management for Bon d'enlèvement
+        let productLines = [];
+
+        function addProductLine() {
+            const lineId = Date.now();
+            productLines.push({
+                id: lineId,
+                produitId: '',
+                quantite: 0,
+                prixUnitaire: 0
+            });
+            renderProductTable();
+        }
+
+        function removeProductLine(lineId) {
+            productLines = productLines.filter(line => line.id !== lineId);
+            renderProductTable();
+        }
+
+        function updateProductQuantity(lineId, quantity) {
+            const line = productLines.find(l => l.id === lineId);
+            if (line) {
+                line.quantite = parseFloat(quantity) || 0;
+                renderProductTable();
+            }
+        }
+
+        function updateProductSelect(lineId, produitId) {
+            const line = productLines.find(l => l.id === lineId);
+            const produit = produits.find(p => p.id == produitId);
+            if (line && produit) {
+                line.produitId = produitId;
+                line.prixUnitaire = produit.prix;
+                renderProductTable();
+            }
+        }
+
+        function renderProductTable() {
+            const tbody = document.getElementById('productTableBody');
+            
+            if (productLines.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#999;">Aucun produit. Cliquez sur "Ajouter Produit"</td></tr>';
+                updateTotals();
+                return;
+            }
+
+            tbody.innerHTML = productLines.map(line => {
+                const produit = produits.find(p => p.id == line.produitId);
+                const montant = line.quantite * line.prixUnitaire;
+                
+                return `
+                    <tr>
+                        <td>
+                            <select onchange="updateProductSelect(${line.id}, this.value)" style="width: 100%; padding: 0.5rem; border: 1px solid #E5E7EB; border-radius: 4px;">
+                                <option value="">-- Sélectionner --</option>
+                                ${produits.map(p => `
+                                    <option value="${p.id}" ${line.produitId == p.id ? 'selected' : ''}>
+                                        ${escapeHtml(p.designation)} (${escapeHtml(p.depot)})
+                                    </option>
+                                `).join('')}
+                            </select>
+                        </td>
+                        <td style="text-align: right;">${line.prixUnitaire.toFixed(2)} FCFA</td>
+                        <td>
+                            <input type="number" value="${line.quantite}" onchange="updateProductQuantity(${line.id}, this.value)" min="0" step="0.01" style="width: 100%; padding: 0.5rem; border: 1px solid #E5E7EB; border-radius: 4px;" placeholder="0">
+                        </td>
+                        <td style="text-align: right;">${montant.toFixed(2)} FCFA</td>
+                        <td style="text-align: center;">
+                            <button type="button" class="btn btn-primary" onclick="removeProductLine(${line.id})" style="padding: 0.3rem 0.6rem; background: #EF4444; border-radius: 4px;" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const totalQuantity = productLines.reduce((sum, line) => sum + (parseFloat(line.quantite) || 0), 0);
+            const totalAmount = productLines.reduce((sum, line) => sum + (parseFloat(line.quantite) * line.prixUnitaire || 0), 0);
+            
+            document.getElementById('totalQuantity').textContent = totalQuantity.toFixed(2);
+            document.getElementById('totalAmount').textContent = totalAmount.toFixed(2);
+        }
+
+        function saveBon(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Validation
+            if (!form.clientId.value || !form.transporteurId.value) {
+                showAlert('Veuillez sélectionner un client et un transporteur', 'error');
+                return;
+            }
+
+            if (productLines.length === 0) {
+                showAlert('Veuillez ajouter au moins un produit', 'error');
+                return;
+            }
+            
+            const client = clients.find(c => c.id == form.clientId.value);
+            const transporteur = transporteurs.find(t => t.id == form.transporteurId.value);
+            
+            if (!client || !transporteur) {
+                showAlert('Erreur: données manquantes', 'error');
+                return;
+            }
+
+            // Validate all product lines have a product selected
+            if (productLines.some(line => !line.produitId)) {
+                showAlert('Veuillez sélectionner un produit pour chaque ligne', 'error');
+                return;
+            }
+            
+            const totalQuantity = productLines.reduce((sum, line) => sum + (parseFloat(line.quantite) || 0), 0);
+            const totalAmount = productLines.reduce((sum, line) => sum + (parseFloat(line.quantite) * line.prixUnitaire || 0), 0);
+
+            const bon = {
+                id: Date.now(),
+                numero: 'BE-' + Date.now(),
+                clientId: client.id,
+                client: client.nom,
+                transporteurId: transporteur.id,
+                transporteur: transporteur.transporteur,
+                villeEnlevement: form.villeEnlevement.value,
+                destination: form.destination.value,
+                date: form.date.value,
+                typeDocument: form.typeDocument.value,
+                products: productLines.map(line => {
+                    const produit = produits.find(p => p.id == line.produitId);
+                    return {
+                        produitId: line.produitId,
+                        designation: produit.designation,
+                        depot: produit.depot,
+                        prixUnitaire: line.prixUnitaire,
+                        quantite: line.quantite,
+                        montant: line.quantite * line.prixUnitaire
+                    };
+                }),
+                totalQuantity: totalQuantity,
+                totalAmount: totalAmount
+            };
+            
+            bons.push(bon);
+            saveData('bons', bons);
+            form.reset();
+            productLines = [];
+            renderProductTable();
+            closeModal('bonModal');
+            renderBons();
+            updateStats();
+            showAlert('Bon d\'enlèvement créé avec succès!', 'success');
+        }
+
+        function renderBons() {
+            const tbody = document.getElementById('bonsTableBody');
+            if (bons.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;">Aucun bon</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = bons.map(bon => `
+                <tr>
+                    <td><strong>${escapeHtml(bon.numero)}</strong></td>
+                    <td>${escapeHtml(bon.client)}</td>
+                    <td>${bon.products ? bon.products.length + ' produit(s)' : 'N/A'}</td>
+                    <td style="text-align: right;">${bon.totalQuantity ? bon.totalQuantity.toFixed(2) + ' L' : 'N/A'}</td>
+                    <td style="text-align: right;">${bon.totalAmount ? bon.totalAmount.toFixed(2) + ' FCFA' : 'N/A'}</td>
+                    <td><span class="badge badge-warning">${escapeHtml(bon.villeEnlevement)}</span></td>
+                    <td>${new Date(bon.date).toLocaleDateString('fr-FR')}</td>
+                    <td>
+                        <button class="btn btn-success" onclick="printBon('${bon.numero}')" style="padding: 0.5rem;" title="Imprimer">
+                            <i class="fas fa-print"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteBon('${bon.numero}')" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function printBon(numero) {
+            const bon = bons.find(b => b.numero === numero);
+            if (!bon) return;
+            
+            const printWindow = window.open('', '_blank');
+            const client = clients.find(c => c.id === bon.clientId);
+            const transporteur = transporteurs.find(t => t.id === bon.transporteurId);
+            
+            // Build products table HTML
+            let productsHtml = '';
+            if (bon.products && bon.products.length > 0) {
+                productsHtml = `
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 1px solid #ccc;">
+                        <thead>
+                            <tr style="background-color: #f0f0f0;">
+                                <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Produit</th>
+                                <th style="border: 1px solid #ccc; padding: 10px; text-align: right;">Prix Unitaire</th>
+                                <th style="border: 1px solid #ccc; padding: 10px; text-align: right;">Quantités en Litre</th>
+                                <th style="border: 1px solid #ccc; padding: 10px; text-align: right;">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${bon.products.map(p => `
+                                <tr>
+                                    <td style="border: 1px solid #ccc; padding: 10px;">${escapeHtml(p.designation)} (${escapeHtml(p.depot)})</td>
+                                    <td style="border: 1px solid #ccc; padding: 10px; text-align: right;">${p.prixUnitaire.toFixed(2)} FCFA</td>
+                                    <td style="border: 1px solid #ccc; padding: 10px; text-align: right;">${p.quantite.toFixed(2)} L</td>
+                                    <td style="border: 1px solid #ccc; padding: 10px; text-align: right;">${p.montant.toFixed(2)} FCFA</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #fff3cd; font-weight: bold;">
+                                <td colspan="2" style="border: 1px solid #ccc; padding: 10px; text-align: right;">TOTAL:</td>
+                                <td style="border: 2px solid #333; padding: 10px; text-align: right;">${bon.totalQuantity.toFixed(2)} L</td>
+                                <td style="border: 2px solid #333; padding: 10px; text-align: right;">${bon.totalAmount.toFixed(2)} FCFA</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+            }
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Bon d'enlèvement - ${bon.numero}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 40px; }
+                        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+                        .header h1 { color: #DC2626; margin: 0; }
+                        .section { margin: 20px 0; }
+                        .section-title { font-weight: bold; background: #f0f0f0; padding: 10px; margin-bottom: 10px; }
+                        .row { display: flex; margin: 10px 0; }
+                        .col { flex: 1; }
+                        .col-label { font-weight: bold; width: 200px; }
+                        .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>SAHARA OIL</h1>
+                        <h2>BON D'ENLÈVEMENT</h2>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="row">
+                            <div class="col"><div class="col-label">N° Bon:</div></div>
+                            <div class="col">${bon.numero}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col"><div class="col-label">Date:</div></div>
+                            <div class="col">${new Date(bon.date).toLocaleDateString('fr-FR')}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">CLIENT</div>
+                        <div class="row">
+                            <div class="col"><div class="col-label">Nom:</div></div>
+                            <div class="col">${escapeHtml(bon.client)}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col"><div class="col-label">Adresse:</div></div>
+                            <div class="col">${escapeHtml(client?.adresse || '')}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">PRODUITS & TRANSPORT</div>
+                        ${productsHtml}
+                        <div style="margin-top: 20px; display: flex; gap: 40px;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; color: #DC2626; margin-bottom: 5px;">VILLE D'ENLÈVEMENT:</div>
+                                <div style="background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 14px;">${escapeHtml(bon.villeEnlevement)}</div>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold; color: #DC2626; margin-bottom: 5px;">DESTINATION:</div>
+                                <div style="background: #f0f0f0; padding: 10px; border-radius: 4px; font-size: 14px;">${escapeHtml(bon.destination)}</div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-top: 20px;">
+                            <div class="col"><div class="col-label">Transporteur:</div></div>
+                            <div class="col">${escapeHtml(bon.transporteur)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>&copy; 2026 SAHARA OIL - Tous droits réservés</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            setTimeout(() => printWindow.print(), 250);
+        }
+
+        function deleteBon(numero) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce bon?')) {
+                bons = bons.filter(b => b.numero !== numero);
+                saveData('bons', bons);
+                renderBons();
+                updateStats();
+                showAlert('Bon supprimé', 'success');
+            }
+        }
+
+        function searchBons() {
+            const search = document.getElementById('searchBon').value.toLowerCase().trim();
+            if (!search) {
+                renderBons();
+                return;
+            }
+            
+            const filtered = bons.filter(b => 
+                b.numero.toLowerCase().includes(search) || 
+                b.client.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('bonsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;">Aucun résultat</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(bon => `
+                <tr>
+                    <td><strong>${escapeHtml(bon.numero)}</strong></td>
+                    <td>${escapeHtml(bon.client)}</td>
+                    <td>${bon.products ? bon.products.length + ' produit(s)' : 'N/A'}</td>
+                    <td style="text-align: right;">${bon.totalQuantity ? bon.totalQuantity.toFixed(2) + ' L' : 'N/A'}</td>
+                    <td style="text-align: right;">${bon.totalAmount ? bon.totalAmount.toFixed(2) + ' FCFA' : 'N/A'}</td>
+                    <td><span class="badge badge-warning">${escapeHtml(bon.villeEnlevement)}</span></td>
+                    <td>${new Date(bon.date).toLocaleDateString('fr-FR')}</td>
+                    <td>
+                        <button class="btn btn-success" onclick="printBon('${bon.numero}')" style="padding: 0.5rem;" title="Imprimer">
+                            <i class="fas fa-print"></i>
+                        </button>
+                        <button class="btn btn-primary" onclick="deleteBon('${bon.numero}')" style="padding: 0.5rem; background: #EF4444;" title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Stats
+        function updateStats() {
+            document.getElementById('totalClients').textContent = clients.length;
+            document.getElementById('totalProduits').textContent = produits.length;
+            document.getElementById('totalTransporteurs').textContent = transporteurs.length;
+            document.getElementById('totalBons').textContent = bons.length;
+        }
+
+        // Alert with better styling
+        function showAlert(message, type = 'success') {
+            // Remove existing alerts
+            document.querySelectorAll('.alert').forEach(a => a.remove());
+            
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '3000';
+            alert.style.minWidth = '300px';
+            alert.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 4000);
+        }
+
+        // XSS Protection - Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+                resetModalHeader(event.target.id);
+            }
+        }
+
+        // Charts and Statistics
+        let currentChartPeriod = 'day';
+        let statusChart, timelineChart, detailChart;
+
+        function showCharts(period) {
+            currentChartPeriod = period;
+            updateAllCharts();
+        }
+
+        function getChartData(period) {
+            const data = {
+                labels: [],
+                enlevees: [],
+                livrees: [],
+                stock: []
+            };
+
+            const now = new Date();
+            const totalEnlevees = bons.reduce((sum, bon) => sum + (bon.totalQuantity || 0), 0);
+            const totalLivrees = bons.reduce((sum, bon) => sum + (bon.totalQuantity || 0), 0); // Dans cet exemple, on utilise la même valeur
+            
+            if (period === 'day') {
+                // Derniers 7 jours
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toLocaleDateString('fr-FR');
+                    const dayBons = bons.filter(b => new Date(b.date).toLocaleDateString('fr-FR') === dateStr);
+                    
+                    data.labels.push(dateStr);
+                    data.enlevees.push(dayBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0));
+                    data.livrees.push(dayBons.reduce((sum, b) => sum + (b.totalQuantity * 0.8 || 0), 0)); // 80% livré
+                    data.stock.push(Math.max(0, 1000 - dayBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0)));
+                }
+            } else if (period === 'week') {
+                // Dernières 4 semaines
+                for (let i = 3; i >= 0; i--) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - (i * 7));
+                    const weekStart = new Date(date);
+                    weekStart.setDate(date.getDate() - date.getDay());
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekStart.getDate() + 6);
+                    
+                    const weekBons = bons.filter(b => {
+                        const bonDate = new Date(b.date);
+                        return bonDate >= weekStart && bonDate <= weekEnd;
+                    });
+                    
+                    data.labels.push(`Sem ${Math.ceil((date.getDate()) / 7)}`);
+                    data.enlevees.push(weekBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0));
+                    data.livrees.push(weekBons.reduce((sum, b) => sum + (b.totalQuantity * 0.8 || 0), 0));
+                    data.stock.push(Math.max(0, 1000 - weekBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0)));
+                }
+            } else if (period === 'month') {
+                // Derniers 12 mois
+                for (let i = 11; i >= 0; i--) {
+                    const date = new Date(now);
+                    date.setMonth(date.getMonth() - i);
+                    const monthStr = date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+                    const monthBons = bons.filter(b => {
+                        const bonDate = new Date(b.date);
+                        return bonDate.getMonth() === date.getMonth() && bonDate.getFullYear() === date.getFullYear();
+                    });
+                    
+                    data.labels.push(monthStr);
+                    data.enlevees.push(monthBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0));
+                    data.livrees.push(monthBons.reduce((sum, b) => sum + (b.totalQuantity * 0.8 || 0), 0));
+                    data.stock.push(Math.max(0, 1000 - monthBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0)));
+                }
+            } else if (period === 'year') {
+                // Dernières 5 années
+                for (let i = 4; i >= 0; i--) {
+                    const year = now.getFullYear() - i;
+                    const yearBons = bons.filter(b => new Date(b.date).getFullYear() === year);
+                    
+                    data.labels.push(year.toString());
+                    data.enlevees.push(yearBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0));
+                    data.livrees.push(yearBons.reduce((sum, b) => sum + (b.totalQuantity * 0.8 || 0), 0));
+                    data.stock.push(Math.max(0, 1000 - yearBons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0)));
+                }
+            }
+
+            return data;
+        }
+
+        function updateAllCharts() {
+            const data = getChartData(currentChartPeriod);
+
+            // Build product data
+            const productData = {};
+            produits.forEach(p => {
+                const stock = stocks.find(s => s.produitId === p.id) || { stockInitial: 0, entrees: 0, sorties: 0 };
+                const prodName = p.designation;
+                const enStock = stock.stockInitial + stock.entrees - stock.sorties;
+                const enlevees = bons.filter(b => b.products && b.products.some(prod => prod.produitId === p.id))
+                    .reduce((sum, b) => sum + (b.products.filter(prod => prod.produitId === p.id).reduce((s, prod) => s + prod.quantite, 0)), 0);
+                
+                productData[prodName] = { enStock, enlevees, livrees: enlevees * 0.8, stock };
+            });
+
+            // Status Chart by Product
+            if (statusChart) statusChart.destroy();
+            const statusCtx = document.getElementById('statusChart');
+            const productNames = Object.keys(productData);
+            
+            if (productNames.length > 0) {
+                const enStockData = productNames.map(name => productData[name].enStock);
+                const enleveeData = productNames.map(name => productData[name].enlevees);
+                
+                statusChart = new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: productNames,
+                        datasets: [
+                            {
+                                label: 'En Stock (L)',
+                                data: enStockData,
+                                backgroundColor: '#10B981',
+                                borderColor: '#059669',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Enlevées (L)',
+                                data: enleveeData,
+                                backgroundColor: '#FBBF24',
+                                borderColor: '#F59E0B',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Stock par Produit'
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + ' L';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                statusChart = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Aucune données'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e5e7eb']
+                        }]
+                    }
+                });
+            }
+
+            // Timeline Chart
+            if (timelineChart) timelineChart.destroy();
+            const timelineCtx = document.getElementById('timelineChart');
+            timelineChart = new Chart(timelineCtx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Enlevées (L)',
+                            data: data.enlevees,
+                            borderColor: '#FBBF24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Livrées (L)',
+                            data: data.livrees,
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Stock (L)',
+                            data: data.stock,
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Évolution Temporelle Globale'
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + ' L';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Detail Chart by Product
+            if (detailChart) detailChart.destroy();
+            const detailCtx = document.getElementById('detailChart');
+            
+            if (productNames.length > 0) {
+                const enStockData = productNames.map(name => productData[name].enStock);
+                const enleveeData = productNames.map(name => productData[name].enlevees);
+                const livreeData = productNames.map(name => productData[name].livrees);
+
+                detailChart = new Chart(detailCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: productNames,
+                        datasets: [
+                            {
+                                label: 'En Stock (L)',
+                                data: enStockData,
+                                backgroundColor: '#10B981',
+                                borderColor: '#059669',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Enlevées (L)',
+                                data: enleveeData,
+                                backgroundColor: '#FBBF24',
+                                borderColor: '#F59E0B',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Livrées (L)',
+                                data: livreeData,
+                                backgroundColor: '#3B82F6',
+                                borderColor: '#1D4ED8',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Détails Complets par Produit'
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                stacked: false,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + ' L';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                detailChart = new Chart(detailCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Aucune données'],
+                        datasets: [{
+                            label: 'Pas de produits',
+                            data: [1],
+                            backgroundColor: '#e5e7eb'
+                        }]
+                    }
+                });
+            }
+            const totalStock = Math.max(0, 1000 - bons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0));
+            const totalEnlevees = bons.reduce((sum, b) => sum + (b.totalQuantity || 0), 0);
+            const totalLivrees = bons.reduce((sum, b) => sum + (b.totalQuantity * 0.8 || 0), 0);
+            
+            document.getElementById('summaryStock').textContent = totalStock.toFixed(2) + ' L';
+            document.getElementById('summaryEnleves').textContent = totalEnlevees.toFixed(2) + ' L';
+            document.getElementById('summaryLivrees').textContent = totalLivrees.toFixed(2) + ' L';
+            document.getElementById('summaryTotal').textContent = bons.length;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            seedProduitsParDefaut();
+            updateStats();
+            renderClients();
+            renderProduits();
+            renderTransporteurs();
+            renderBons();
+            renderStock();
+            
+            // Add Enter key support for search
+            document.getElementById('searchClient').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchClients();
+            });
+            document.getElementById('searchProduit').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchProduits();
+            });
+            document.getElementById('searchTransporteur').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchTransporteurs();
+            });
+            document.getElementById('searchBon').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchBons();
+            });
+
+            // Add listeners for stock form calculations
+            ['stockInitial', 'stockEntrees', 'stockSorties'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', updateStockActuel);
+                    element.addEventListener('input', updateStockActuel);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
