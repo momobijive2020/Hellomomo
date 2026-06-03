@@ -1,3 +1,5 @@
+import type { Produit, ProduitId } from "./types";
+
 export function formatFCFA(montant: number): string {
   return (
     new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(
@@ -32,4 +34,17 @@ export function estAujourdhui(iso: string): boolean {
     d.getMonth() === now.getMonth() &&
     d.getDate() === now.getDate()
   );
+}
+
+export function findProduit(produits: Produit[], id: ProduitId): Produit | undefined {
+  return produits.find((p) => p.id === id);
+}
+
+export function getProduitNom(produits: Produit[], id: ProduitId): string {
+  const p = findProduit(produits, id);
+  return p ? p.nom : id;
+}
+
+export function parseNum(value: string): number {
+  return parseFloat(value) || 0;
 }

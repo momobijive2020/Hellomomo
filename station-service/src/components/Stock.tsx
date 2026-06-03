@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Produit, Livraison, ProduitId } from "../types";
-import { formatFCFA, formatLitres, formatDate } from "../utils";
+import { formatFCFA, formatLitres, formatDate, findProduit, getProduitNom, parseNum } from "../utils";
+import { ProductSelect, DataTable } from "./shared";
 
 interface Props {
   produits: Produit[];
@@ -24,9 +25,9 @@ export default function Stock({
   function validerLivraison(e: React.FormEvent) {
     e.preventDefault();
     setErreur("");
-    const litresNum = parseFloat(litres) || 0;
-    const coutNum = parseFloat(coutUnitaire) || 0;
-    const produit = produits.find((p) => p.id === produitId)!;
+    const litresNum = parseNum(litres);
+    const coutNum = parseNum(coutUnitaire);
+    const produit = findProduit(produits, produitId)!;
     if (litresNum <= 0) {
       setErreur("Veuillez saisir une quantité valide.");
       return;
@@ -49,6 +50,14 @@ export default function Stock({
     setCoutUnitaire("");
     setFournisseur("");
   }
+
+  const livraisonsColumns = [
+    { header: "Date", render: (l: Livraison) => formatDate(l.date) },
+    { header: "Produit", render: (l: Livraison) => getProduitNom(produits, l.produitId) },
+    { header: "Litres", render: (l: Livraison) => formatLitres(l.litres) },
+    { header: "Coût total", render: (l: Livraison) => formatFCFA(l.coutTotal) },
+    { header: "Fournisseur", render: (l: Livraison) => l.fournisseur },
+  ];
 
   return (
     <div className="stock">
@@ -78,7 +87,7 @@ export default function Stock({
                       onChange={(e) =>
                         onMajProduit({
                           ...p,
-                          prix: parseFloat(e.target.value) || 0,
+                          prix: parseNum(e.target.value),
                         })
                       }
                     />
@@ -91,7 +100,7 @@ export default function Stock({
                       onChange={(e) =>
                         onMajProduit({
                           ...p,
-                          cout: parseFloat(e.target.value) || 0,
+                          cout: parseNum(e.target.value),
                         })
                       }
                     />
@@ -105,7 +114,7 @@ export default function Stock({
                       onChange={(e) =>
                         onMajProduit({
                           ...p,
-                          capacite: parseFloat(e.target.value) || 0,
+                          capacite: parseNum(e.target.value),
                         })
                       }
                     />
@@ -118,7 +127,7 @@ export default function Stock({
                       onChange={(e) =>
                         onMajProduit({
                           ...p,
-                          seuilAlerte: parseFloat(e.target.value) || 0,
+                          seuilAlerte: parseNum(e.target.value),
                         })
                       }
                     />
@@ -137,19 +146,11 @@ export default function Stock({
         <div className="card">
           <h3>Nouvelle livraison (réapprovisionnement)</h3>
           <form onSubmit={validerLivraison} className="form">
-            <label>
-              Produit
-              <select
-                value={produitId}
-                onChange={(e) => setProduitId(e.target.value as ProduitId)}
-              >
-                {produits.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nom}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ProductSelect
+              produits={produits}
+              value={produitId}
+              onChange={setProduitId}
+            />
             <div className="form-row">
               <label>
                 Litres livrés
@@ -192,37 +193,12 @@ export default function Stock({
 
         <div className="card">
           <h3>Historique des livraisons ({livraisons.length})</h3>
-          {livraisons.length === 0 ? (
-            <p className="vide">Aucune livraison enregistrée.</p>
-          ) : (
-            <div className="table-scroll">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Produit</th>
-                    <th>Litres</th>
-                    <th>Coût total</th>
-                    <th>Fournisseur</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {livraisons.map((l) => {
-                    const p = produits.find((x) => x.id === l.produitId);
-                    return (
-                      <tr key={l.id}>
-                        <td>{formatDate(l.date)}</td>
-                        <td>{p ? p.nom : l.produitId}</td>
-                        <td>{formatLitres(l.litres)}</td>
-                        <td>{formatFCFA(l.coutTotal)}</td>
-                        <td>{l.fournisseur}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <DataTable
+            items={livraisons}
+            columns={livraisonsColumns}
+            keyFn={(l) => l.id}
+            emptyMessage="Aucune livraison enregistrée."
+          />
         </div>
       </div>
     </div>
