@@ -15,6 +15,10 @@ export function formatLitres(litres: number): string {
 
 export function formatDate(iso: string): string {
   const d = new Date(iso);
+  if (isNaN(d.getTime())) {
+    console.warn("[station-service] Date invalide :", iso);
+    return "Date invalide";
+  }
   return d.toLocaleString("fr-FR", {
     day: "2-digit",
     month: "2-digit",
@@ -26,6 +30,7 @@ export function formatDate(iso: string): string {
 
 export function estAujourdhui(iso: string): boolean {
   const d = new Date(iso);
+  if (isNaN(d.getTime())) return false;
   const now = new Date();
   return (
     d.getFullYear() === now.getFullYear() &&

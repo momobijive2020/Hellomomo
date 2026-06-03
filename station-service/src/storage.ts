@@ -42,16 +42,41 @@ export function chargerDonnees(): AppData {
     if (!brut) return donneesParDefaut();
     const data = JSON.parse(brut) as AppData;
     if (!data.produits || !data.ventes || !data.livraisons) {
+      console.warn(
+        "[station-service] Données locales incomplètes, réinitialisation."
+      );
       return donneesParDefaut();
     }
     return data;
-  } catch {
+  } catch (err) {
+    console.error(
+      "[station-service] Impossible de charger les données sauvegardées :",
+      err
+    );
     return donneesParDefaut();
   }
 }
 
+export class StorageError extends Error {
+  readonly originalCause: unknown;
+  constructor(message: string, originalCause?: unknown) {
+    super(message);
+    this.name = "StorageError";
+    this.originalCause = originalCause;
+  }
+}
+
 export function sauvegarderDonnees(data: AppData): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    const message =
+      err instanceof DOMException && err.name === "QuotaExceededError"
+        ? "Espace de stockage navigateur plein."
+        : "Impossible de sauvegarder les données.";
+    console.error("[station-service]", message, err);
+    throw new StorageError(message, err);
+  }
 }
 
 export function reinitialiserDonnees(): AppData {

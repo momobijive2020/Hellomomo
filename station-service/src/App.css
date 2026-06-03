@@ -307,3 +307,31 @@
   font-size: 12px;
   margin-top: 30px;
 }
+
+.erreur-banner {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.erreur-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  padding: 40px;
+}
+.erreur-boundary h2 {
+  color: var(--danger);
+  margin-bottom: 8px;
+}
+.erreur-boundary p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
