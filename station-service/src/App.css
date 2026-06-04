@@ -187,17 +187,25 @@
 }
 .table th {
   text-align: left;
+  vertical-align: middle;
   color: var(--muted);
   font-weight: 600;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-bottom: 2px solid var(--border);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 .table td {
-  padding: 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table th:nth-child(n+3),
+.table td:nth-child(n+3) {
+  text-align: right;
 }
 .table tbody tr:hover {
   background: #f8fafc;
@@ -246,6 +254,7 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 14px;
+  text-align: right;
 }
 .cell-input:focus {
   outline: none;
